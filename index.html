@@ -1,0 +1,998 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arabic Google Trends Keyword Report — Fuel Prices (أسعار الوقود)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d2e;
+    --card-hover: #1f2338;
+    --border: #2a2d3e;
+    --text: #e2e4eb;
+    --text-muted: #8b8fa3;
+    --accent-gradient: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.12);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.12);
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.12);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.12);
+    --purple: #a855f7;
+    --purple-bg: rgba(168,85,247,0.12);
+    --pink: #ec4899;
+    --pink-bg: rgba(236,72,153,0.12);
+    --cyan: #06b6d4;
+    --cyan-bg: rgba(6,182,212,0.12);
+    --orange: #f97316;
+    --orange-bg: rgba(249,115,22,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+  }
+
+  .arabic {
+    font-family: 'Noto Kufi Arabic', sans-serif;
+    direction: rtl;
+    text-align: right;
+    font-size: 1.15em;
+    line-height: 1.8;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 3rem 2rem;
+    margin-bottom: 2rem;
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent-gradient);
+  }
+  .header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  .header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+  }
+  .header .focus-badge {
+    display: inline-block;
+    padding: 0.4rem 1.2rem;
+    background: var(--purple-bg);
+    border: 1px solid rgba(168,85,247,0.3);
+    border-radius: 20px;
+    color: var(--purple);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+  }
+  .header .focus-arabic {
+    font-family: 'Noto Kufi Arabic', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text);
+    direction: rtl;
+    margin-bottom: 0.8rem;
+  }
+  .date-badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    background: rgba(99,102,241,0.15);
+    border-radius: 12px;
+    color: #818cf8;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  /* News Context Box */
+  .news-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    border-left: 4px solid var(--amber);
+  }
+  .news-box h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--amber);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .news-item {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+  .news-item:last-child { border-bottom: none; }
+  .news-item strong { color: var(--text); }
+  .news-item span { color: var(--text-muted); }
+
+  /* Stats Row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    text-align: center;
+  }
+  .stat-card .number {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-card .label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* Executive Summary */
+  .exec-summary {
+    background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(168,85,247,0.1));
+    border: 1px solid rgba(99,102,241,0.25);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+  .exec-summary h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #a5b4fc;
+    margin-bottom: 0.8rem;
+  }
+
+  /* Alert Banners */
+  .alert-banner {
+    background: var(--red-bg);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+  .alert-banner.amber {
+    background: var(--amber-bg);
+    border-color: rgba(245,158,11,0.3);
+  }
+  .alert-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .alert-content h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 0.2rem;
+  }
+  .alert-banner.amber .alert-content h3 { color: var(--amber); }
+  .alert-content p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .alerts-section { margin-bottom: 2rem; }
+  .alerts-section > h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--red);
+  }
+
+  /* Keywords Section */
+  .keywords-section { margin-bottom: 2rem; }
+  .keywords-section > h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .keyword-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1rem;
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    gap: 1rem;
+    align-items: start;
+    transition: background 0.2s;
+    position: relative;
+  }
+  .keyword-card:hover { background: var(--card-hover); }
+  .keyword-card.priority-write-now { border-left: 4px solid var(--red); }
+  .keyword-card.priority-audit { border-left: 4px solid var(--orange); }
+  .keyword-card.priority-high { border-left: 4px solid var(--amber); }
+  .keyword-card.priority-medium { border-left: 4px solid #6b7280; }
+  .keyword-card.priority-evergreen { border-left: 4px solid #374151; }
+
+  .rank {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-align: center;
+    padding-top: 0.2rem;
+  }
+
+  .kw-main { flex: 1; }
+  .kw-arabic {
+    font-family: 'Noto Kufi Arabic', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    direction: rtl;
+    text-align: right;
+    margin-bottom: 0.3rem;
+    line-height: 1.6;
+  }
+  .kw-translit {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 0.5rem;
+  }
+  .kw-note {
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 0.7rem;
+  }
+  .kw-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .tag {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .tag-crisis { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+  .tag-prices { background: var(--orange-bg); color: var(--orange); border: 1px solid rgba(249,115,22,0.25); }
+  .tag-oil { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+  .tag-flights { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(59,130,246,0.25); }
+  .tag-destination { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+  .tag-visa { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(168,85,247,0.25); }
+  .tag-news { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.2); }
+  .tag-category { background: rgba(148,163,184,0.1); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2); }
+
+  .kw-meta {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+    min-width: 120px;
+  }
+  .growth-badge {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .growth-breakout { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .growth-high { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .growth-moderate { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+
+  .priority-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+  }
+  .pl-write-now { background: var(--red-bg); color: var(--red); }
+  .pl-audit { background: var(--orange-bg); color: var(--orange); }
+  .pl-high { background: var(--amber-bg); color: var(--amber); }
+  .pl-medium { background: rgba(107,114,128,0.15); color: #9ca3af; }
+  .pl-evergreen { background: rgba(55,65,81,0.3); color: #6b7280; }
+
+  .regions {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
+
+  /* Clusters */
+  .clusters-section { margin-bottom: 2rem; }
+  .clusters-section > h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .clusters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1rem;
+  }
+  .cluster-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem;
+  }
+  .cluster-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .cluster-card .cluster-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 0.8rem;
+  }
+  .cluster-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .cluster-tag {
+    font-family: 'Noto Kufi Arabic', sans-serif;
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    background: rgba(99,102,241,0.1);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: #a5b4fc;
+    direction: rtl;
+  }
+  .cluster-tag .growth {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    color: var(--amber);
+    margin-left: 0.3rem;
+    direction: ltr;
+    display: inline;
+  }
+
+  /* Footer */
+  .footer {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    margin-top: 2rem;
+  }
+  .footer p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.3rem;
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 1rem; }
+    .header h1 { font-size: 1.5rem; }
+    .header .focus-arabic { font-size: 1.3rem; }
+    .keyword-card { grid-template-columns: 30px 1fr; gap: 0.8rem; }
+    .kw-meta { align-items: flex-start; min-width: auto; margin-top: 0.5rem; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .clusters-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="focus-badge">FOCUS KEYWORD</div>
+    <div class="focus-arabic">أسعار الوقود</div>
+    <h1>Arabic Google Trends Keyword Report</h1>
+    <p class="subtitle">Wego Blog — Rising Arabic-language fuel-related queries you should write about</p>
+    <div class="date-badge">Research Date: 7 April 2026</div>
+    <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.8rem;">Keywords shown in Arabic script with transliterations &middot; Laser-focused on fuel queries only</p>
+  </div>
+
+  <!-- News Context Box -->
+  <div class="news-box">
+    <h2>&#9889; News Context Driving This Research</h2>
+    <div class="news-item"><strong>UAE fuel prices surge 31–72% in April 2026</strong> — <span>Super 98 jumps to 3.39 AED, diesel soars to 4.69 AED (+72%). Largest single-month increase on record, driven by Strait of Hormuz disruption.</span></div>
+    <div class="news-item"><strong>Strait of Hormuz closure shuts 20% of world oil supply</strong> — <span>Iran war since Feb 28 blocks tanker traffic. Brent crude at $107–120/barrel. JP Morgan warns of $150/barrel if disruptions persist.</span></div>
+    <div class="news-item"><strong>Jet fuel doubles to $175–200/barrel</strong> — <span>Airlines impose fuel surcharges, ticket prices up 70–500% on some routes. Thousands of flights cancelled globally.</span></div>
+    <div class="news-item"><strong>Egypt raises petrol prices across all grades</strong> — <span>Benzine 95 now 24 EGP/liter, Benzine 92 at 22.25 EGP. Consumers searching daily for price updates.</span></div>
+    <div class="news-item"><strong>OPEC+ announces modest 206k bpd increase for May</strong> — <span>Widely seen as insufficient to offset Hormuz losses. Market remains supply-constrained.</span></div>
+    <div class="news-item"><strong>Bahrain, Qatar, Oman all adjust April fuel prices</strong> — <span>Bahrain Super 98 at 0.314 BHD, Qatar Super 95 up 8% to 2.05 QAR. Search demand spiking in all three markets.</span></div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="number">7</div>
+      <div class="label">Urgent Keywords</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">21</div>
+      <div class="label">Total Fuel Keywords</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">5</div>
+      <div class="label">Thematic Clusters</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">12</div>
+      <div class="label">News-Derived Discoveries</div>
+    </div>
+  </div>
+
+  <!-- Executive Summary -->
+  <div class="exec-summary">
+    <h2>Executive Summary</h2>
+    <p>The Strait of Hormuz crisis has triggered an unprecedented fuel price shock across the Arab world, creating massive Arabic search demand around fuel costs, diesel prices, petrol updates, and jet fuel surcharges. The UAE's 31–72% fuel price surge in April 2026 is the single biggest content opportunity — Bahrain, Qatar, Oman, and Egypt are also seeing elevated search interest as consumers track monthly price announcements. Jet fuel and airline pricing queries represent a strong crossover opportunity for Wego's core travel audience. Content published now on these fuel keywords will capture enormous search volume as the crisis evolves.</p>
+  </div>
+
+  <!-- Time-Sensitive Alerts -->
+  <div class="alerts-section">
+    <h2>&#128680; Time-Sensitive Alerts</h2>
+
+    <div class="alert-banner">
+      <div class="alert-icon">&#128308;</div>
+      <div class="alert-content">
+        <h3>PUBLISH NOW: UAE Fuel Price Explainer</h3>
+        <p>"أسعار الوقود في الإمارات" is rising +90% on Google Trends. The 31–72% price surge is the #1 fuel story in the region. A comprehensive Arabic guide covering all grades (91, 95, 98, diesel) with monthly comparison and cost-of-filling calculations would capture massive search traffic.</p>
+      </div>
+    </div>
+
+    <div class="alert-banner">
+      <div class="alert-icon">&#128308;</div>
+      <div class="alert-content">
+        <h3>PUBLISH NOW: Jet Fuel Crisis Impact on Airfares</h3>
+        <p>"وقود الطائرات" and "رسوم الوقود" are hot topics with jet fuel at $175–200/barrel. Arabic travelers are searching for why flights cost more. This is a natural Wego article — connect fuel prices to flight ticket prices.</p>
+      </div>
+    </div>
+
+    <div class="alert-banner amber">
+      <div class="alert-icon">&#128992;</div>
+      <div class="alert-content">
+        <h3>AUDIT: Existing GCC Fuel Price Content</h3>
+        <p>If Wego already has Arabic articles on Saudi, Bahrain, Qatar, or Oman fuel prices, they need immediate updates for April 2026 figures. The data has changed dramatically.</p>
+      </div>
+    </div>
+
+    <div class="alert-banner amber">
+      <div class="alert-icon">&#128992;</div>
+      <div class="alert-content">
+        <h3>WATCH: Oil Price Trajectory</h3>
+        <p>"توقعات أسعار النفط" is a rising query. If Hormuz remains closed, oil could hit $150/barrel — triggering another wave of fuel price searches. Prepare content in advance.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prioritized Keywords List -->
+  <div class="keywords-section">
+    <h2>Prioritized Fuel Keywords (21 Total)</h2>
+
+    <!-- #1 -->
+    <div class="keyword-card priority-write-now">
+      <div class="rank">1</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أسعار الوقود في الإمارات</div>
+        <div class="kw-translit">as'aar al-wuqud fi al-imarat</div>
+        <div class="kw-note">The #1 fuel query right now. UAE's 31–72% price surge in April is driving massive search volume. Write a comprehensive guide covering all fuel grades, monthly comparison tables, and impact on cost of living and driving costs.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-news">News-derived</span>
+        </div>
+        <div class="regions">Top regions: AE, BH, OM, QA, SA</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-high">+90%</span>
+        <span class="priority-label pl-write-now">Write Now</span>
+      </div>
+    </div>
+
+    <!-- #2 -->
+    <div class="keyword-card priority-write-now">
+      <div class="rank">2</div>
+      <div class="kw-main">
+        <div class="kw-arabic">وقود الطائرات</div>
+        <div class="kw-translit">wuqud al-ta'irat</div>
+        <div class="kw-note">Jet fuel has doubled to $175–200/barrel. Airlines imposing fuel surcharges with ticket prices up 70–500%. Perfect Wego crossover article: explain why flights cost more, which airlines are adding surcharges, and booking tips to save money.</div>
+        <div class="kw-tags">
+          <span class="tag tag-crisis">Crisis / Aviation</span>
+          <span class="tag tag-news">News-derived</span>
+        </div>
+        <div class="regions">Top regions: EG, SA, AE, JO, KW</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-breakout">Breakout</span>
+        <span class="priority-label pl-write-now">Write Now</span>
+      </div>
+    </div>
+
+    <!-- #3 -->
+    <div class="keyword-card priority-write-now">
+      <div class="rank">3</div>
+      <div class="kw-main">
+        <div class="kw-arabic">رفع أسعار الوقود</div>
+        <div class="kw-translit">raf' as'aar al-wuqud</div>
+        <div class="kw-note">Rising +60% on Google Trends. Arabic speakers are searching for WHY fuel prices are being raised. An explainer article connecting the Hormuz crisis, oil prices, and local fuel price mechanisms would rank well.</div>
+        <div class="kw-tags">
+          <span class="tag tag-oil">Oil / Energy</span>
+          <span class="tag tag-category">Google Trends</span>
+        </div>
+        <div class="regions">Top regions: BH, QA, OM, EG, AE</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-high">+60%</span>
+        <span class="priority-label pl-write-now">Write Now</span>
+      </div>
+    </div>
+
+    <!-- #4 -->
+    <div class="keyword-card priority-write-now">
+      <div class="rank">4</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أسعار البنزين اليوم</div>
+        <div class="kw-translit">as'aar al-benzin al-yawm</div>
+        <div class="kw-note">Breakout query — people search this daily. Variant "أسعار البنزين اليوم الجمعة" also at Breakout. A regularly updated Arabic fuel price tracker page covering all GCC + Egypt would capture repeat traffic.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-category">Google Trends</span>
+        </div>
+        <div class="regions">Top regions: EG, JO, PS, SD, BH, SA, IQ</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-breakout">Breakout</span>
+        <span class="priority-label pl-write-now">Write Now</span>
+      </div>
+    </div>
+
+    <!-- #5 -->
+    <div class="keyword-card priority-write-now">
+      <div class="rank">5</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أزمة الوقود</div>
+        <div class="kw-translit">azmat al-wuqud</div>
+        <div class="kw-note">The overarching crisis keyword. Thousands of flight cancellations, supply chain disruptions, and record-high prices. An Arabic "fuel crisis explainer" would serve as a hub page linking to country-specific fuel price articles.</div>
+        <div class="kw-tags">
+          <span class="tag tag-crisis">Crisis</span>
+          <span class="tag tag-news">News-derived</span>
+        </div>
+        <div class="regions">Top regions: AE, SA, EG, BH, KW, QA</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-breakout">Breakout</span>
+        <span class="priority-label pl-write-now">Write Now</span>
+      </div>
+    </div>
+
+    <!-- #6 -->
+    <div class="keyword-card priority-write-now">
+      <div class="rank">6</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أسعار الديزل الإمارات</div>
+        <div class="kw-translit">as'aar al-diesel al-imarat</div>
+        <div class="kw-note">UAE diesel jumped 72% — from 2.72 to 4.69 AED/liter in a single month. This is the most dramatic price move in the Gulf. Commercial vehicle operators and commuters are searching heavily. Write a dedicated diesel price guide.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-news">News-derived</span>
+        </div>
+        <div class="regions">Top regions: AE, OM, BH</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-breakout">Breakout</span>
+        <span class="priority-label pl-write-now">Write Now</span>
+      </div>
+    </div>
+
+    <!-- #7 -->
+    <div class="keyword-card priority-write-now">
+      <div class="rank">7</div>
+      <div class="kw-main">
+        <div class="kw-arabic">رسوم الوقود طيران</div>
+        <div class="kw-translit">rusum al-wuqud tayaran</div>
+        <div class="kw-note">Airlines adding fuel surcharges of 70–500% on tickets. Arabic travelers need to understand what "رسوم الوقود" means on their booking. Highly relevant Wego content: explain surcharges, which airlines charge what, and how to find cheaper options.</div>
+        <div class="kw-tags">
+          <span class="tag tag-flights">Flights / Aviation</span>
+          <span class="tag tag-news">News-derived</span>
+        </div>
+        <div class="regions">Top regions: SA, AE, EG, KW, JO</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-breakout">Breakout</span>
+        <span class="priority-label pl-write-now">Write Now</span>
+      </div>
+    </div>
+
+    <!-- #8 -->
+    <div class="keyword-card priority-audit">
+      <div class="rank">8</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أسعار البنزين السعودية</div>
+        <div class="kw-translit">as'aar al-benzin al-sa'udiyya</div>
+        <div class="kw-note">Saudi benzine prices are stable (91: 2.18, 95: 2.33 SAR) but diesel rose 7.8% in January. Aramco also launched new 98-octane fuel at 2.94 SAR. If existing content exists, audit it for April 2026 figures.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-news">News-derived</span>
+        </div>
+        <div class="regions">Top regions: SA, BH, KW</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-moderate">Steady</span>
+        <span class="priority-label pl-audit">Audit</span>
+      </div>
+    </div>
+
+    <!-- #9 -->
+    <div class="keyword-card priority-audit">
+      <div class="rank">9</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أسعار البنزين مصر</div>
+        <div class="kw-translit">as'aar al-benzin misr</div>
+        <div class="kw-note">Egypt is #1 region for "أسعار البنزين" on Google Trends. New March price increases pushed 95 to 24 EGP/liter. Egyptian users search this almost daily. Audit or create a regularly updated fuel price page for Egypt.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-category">Google Trends</span>
+        </div>
+        <div class="regions">Top regions: EG (100 index)</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-breakout">Breakout</span>
+        <span class="priority-label pl-audit">Audit</span>
+      </div>
+    </div>
+
+    <!-- #10 -->
+    <div class="keyword-card priority-audit">
+      <div class="rank">10</div>
+      <div class="kw-main">
+        <div class="kw-arabic">سعر النفط اليوم</div>
+        <div class="kw-translit">si'r al-naft al-yawm</div>
+        <div class="kw-note">Oil at $107–120/barrel with war premium. Arabic speakers track oil prices because GCC fuel prices are directly linked to Brent crude. High-volume daily query. Consider a live-updating oil price tracker page.</div>
+        <div class="kw-tags">
+          <span class="tag tag-oil">Oil / Energy</span>
+          <span class="tag tag-news">News-derived</span>
+        </div>
+        <div class="regions">Top regions: SA, AE, KW, EG, IQ, DZ</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-high">High Volume</span>
+        <span class="priority-label pl-audit">Audit</span>
+      </div>
+    </div>
+
+    <!-- #11 -->
+    <div class="keyword-card priority-high">
+      <div class="rank">11</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أسعار الوقود قطر</div>
+        <div class="kw-translit">as'aar al-wuqud qatar</div>
+        <div class="kw-note">Qatar is the #2 region (index 57) for "أسعار الوقود" and showed +450% as a related topic. Super 95 up 8% to 2.05 QAR for April. Write a Qatar-specific fuel price guide.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-category">Google Trends</span>
+        </div>
+        <div class="regions">Top regions: QA (57 index)</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-high">+450%</span>
+        <span class="priority-label pl-high">High Priority</span>
+      </div>
+    </div>
+
+    <!-- #12 -->
+    <div class="keyword-card priority-high">
+      <div class="rank">12</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أسعار الوقود البحرين</div>
+        <div class="kw-translit">as'aar al-wuqud al-bahrain</div>
+        <div class="kw-note">Bahrain is #1 region (index 100) for "أسعار الوقود" — the highest search intensity worldwide. New April prices: Super 98 at 0.314 BHD, Premium 95 at 0.253 BHD. A small but very engaged market.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-category">Google Trends</span>
+        </div>
+        <div class="regions">Top regions: BH (100 index — #1 globally)</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-breakout">#1 Region</span>
+        <span class="priority-label pl-high">High Priority</span>
+      </div>
+    </div>
+
+    <!-- #13 -->
+    <div class="keyword-card priority-high">
+      <div class="rank">13</div>
+      <div class="kw-main">
+        <div class="kw-arabic">توقعات أسعار النفط</div>
+        <div class="kw-translit">tawaqqu'at as'aar al-naft</div>
+        <div class="kw-note">"توقع" (forecast) appeared as a Breakout related topic for "أسعار الوقود." People want to know where prices are heading. JP Morgan warns $150/barrel possible. An Arabic oil price forecast article would attract high-intent readers.</div>
+        <div class="kw-tags">
+          <span class="tag tag-oil">Oil / Energy</span>
+          <span class="tag tag-category">Google Trends</span>
+        </div>
+        <div class="regions">Top regions: SA, AE, KW, EG, IQ</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-breakout">Breakout</span>
+        <span class="priority-label pl-high">High Priority</span>
+      </div>
+    </div>
+
+    <!-- #14 -->
+    <div class="keyword-card priority-high">
+      <div class="rank">14</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أسعار الوقود عمان</div>
+        <div class="kw-translit">as'aar al-wuqud 'uman</div>
+        <div class="kw-note">Oman is #3 region (index 51) for "أسعار الوقود." Fuel prices are adjusted monthly in Oman and consumers actively search for updates. Write an Oman-specific fuel price guide for April.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-category">Google Trends</span>
+        </div>
+        <div class="regions">Top regions: OM (51 index — #3 globally)</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-moderate">+130%</span>
+        <span class="priority-label pl-high">High Priority</span>
+      </div>
+    </div>
+
+    <!-- #15 -->
+    <div class="keyword-card priority-medium">
+      <div class="rank">15</div>
+      <div class="kw-main">
+        <div class="kw-arabic">تأثير أسعار الوقود على السفر</div>
+        <div class="kw-translit">ta'thir as'aar al-wuqud 'ala al-safar</div>
+        <div class="kw-note">The bridge between fuel prices and Wego's core audience. Arabic travelers are changing plans due to higher costs. A guide explaining how fuel prices affect flight tickets, road trips, and hotel costs would serve both audiences.</div>
+        <div class="kw-tags">
+          <span class="tag tag-flights">Flights / Travel</span>
+          <span class="tag tag-news">News-derived</span>
+        </div>
+        <div class="regions">Top regions: SA, AE, EG, JO, KW</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-moderate">Rising</span>
+        <span class="priority-label pl-medium">Medium</span>
+      </div>
+    </div>
+
+    <!-- #16 -->
+    <div class="keyword-card priority-medium">
+      <div class="rank">16</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أسعار السولار اليوم</div>
+        <div class="kw-translit">as'aar al-solar al-yawm</div>
+        <div class="kw-note">"السولار" is the Egyptian term for diesel. With diesel at 20.5 EGP/liter after the increase, Egyptian users search this daily. A dedicated Egyptian diesel/solar price tracker would rank well for this high-frequency query.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-news">News-derived</span>
+        </div>
+        <div class="regions">Top regions: EG</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-moderate">Rising</span>
+        <span class="priority-label pl-medium">Medium</span>
+      </div>
+    </div>
+
+    <!-- #17 -->
+    <div class="keyword-card priority-medium">
+      <div class="rank">17</div>
+      <div class="kw-main">
+        <div class="kw-arabic">سعر البنزين 95</div>
+        <div class="kw-translit">si'r al-benzin 95</div>
+        <div class="kw-note">Grade-specific search. 95-octane is the most commonly used fuel grade in the Gulf. Prices vary dramatically by country: UAE 3.28 AED, Saudi 2.33 SAR, Qatar 2.05 QAR, Bahrain 0.253 BHD. A comparison table across GCC countries would be useful.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-category">Category</span>
+        </div>
+        <div class="regions">Top regions: AE, SA, BH, QA, OM, KW</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-moderate">Steady</span>
+        <span class="priority-label pl-medium">Medium</span>
+      </div>
+    </div>
+
+    <!-- #18 -->
+    <div class="keyword-card priority-medium">
+      <div class="rank">18</div>
+      <div class="kw-main">
+        <div class="kw-arabic">سعر البنزين 91</div>
+        <div class="kw-translit">si'r al-benzin 91</div>
+        <div class="kw-note">91-octane is the economy fuel grade. UAE price jumped to 3.20 AED, Saudi stable at 2.18 SAR. Budget-conscious drivers specifically search for this grade. Include in the GCC fuel price comparison article.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-category">Category</span>
+        </div>
+        <div class="regions">Top regions: AE, SA, BH</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-moderate">Steady</span>
+        <span class="priority-label pl-medium">Medium</span>
+      </div>
+    </div>
+
+    <!-- #19 -->
+    <div class="keyword-card priority-medium">
+      <div class="rank">19</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أسعار الديزل السعودية</div>
+        <div class="kw-translit">as'aar al-diesel al-sa'udiyya</div>
+        <div class="kw-note">Saudi diesel rose 7.8% to 1.79 SAR/liter in January 2026. Aramco's annual review mechanism means this is the price for all of 2026. Commercial vehicle operators and logistics companies actively search for this.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-news">News-derived</span>
+        </div>
+        <div class="regions">Top regions: SA</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-moderate">+7.8%</span>
+        <span class="priority-label pl-medium">Medium</span>
+      </div>
+    </div>
+
+    <!-- #20 -->
+    <div class="keyword-card priority-evergreen">
+      <div class="rank">20</div>
+      <div class="kw-main">
+        <div class="kw-arabic">حاسبة استهلاك الوقود</div>
+        <div class="kw-translit">hasibat istihlak al-wuqud</div>
+        <div class="kw-note">Fuel consumption calculator. With prices surging, drivers want to calculate their monthly fuel costs. An interactive Arabic fuel cost calculator tool would be an excellent evergreen asset, especially during price shock periods.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-category">Category</span>
+        </div>
+        <div class="regions">Top regions: SA, AE, EG, JO</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-moderate">Evergreen</span>
+        <span class="priority-label pl-evergreen">Evergreen</span>
+      </div>
+    </div>
+
+    <!-- #21 -->
+    <div class="keyword-card priority-evergreen">
+      <div class="rank">21</div>
+      <div class="kw-main">
+        <div class="kw-arabic">أنواع الوقود والفرق بينها</div>
+        <div class="kw-translit">anwa' al-wuqud wal-farq baynaha</div>
+        <div class="kw-note">What's the difference between 91, 95, and 98 octane? With prices diverging sharply by grade (especially in the UAE), consumers want to know whether downgrading is safe for their car. Great evergreen explainer content.</div>
+        <div class="kw-tags">
+          <span class="tag tag-prices">Fuel Prices</span>
+          <span class="tag tag-category">Category</span>
+        </div>
+        <div class="regions">Top regions: SA, AE, EG, JO, KW</div>
+      </div>
+      <div class="kw-meta">
+        <span class="growth-badge growth-moderate">Evergreen</span>
+        <span class="priority-label pl-evergreen">Evergreen</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Thematic Clusters -->
+  <div class="clusters-section">
+    <h2>Thematic Clusters</h2>
+    <div class="clusters-grid">
+
+      <div class="cluster-card">
+        <h3>&#9981;&#65039; GCC Monthly Fuel Prices</h3>
+        <p class="cluster-desc">Country-by-country monthly fuel price updates across the Gulf. Massive search volume as GCC countries announce prices monthly. Potential for a recurring series updated every month.</p>
+        <div class="cluster-tags">
+          <span class="cluster-tag">أسعار الوقود في الإمارات <span class="growth">+90%</span></span>
+          <span class="cluster-tag">أسعار الوقود قطر <span class="growth">+450%</span></span>
+          <span class="cluster-tag">أسعار الوقود البحرين <span class="growth">#1</span></span>
+          <span class="cluster-tag">أسعار الوقود عمان <span class="growth">+130%</span></span>
+          <span class="cluster-tag">أسعار البنزين السعودية</span>
+        </div>
+      </div>
+
+      <div class="cluster-card">
+        <h3>&#128168; Oil &amp; Energy Crisis</h3>
+        <p class="cluster-desc">Macro-level energy crisis content: oil prices, Hormuz closure, OPEC decisions, and price forecasts. Positions Wego as an authoritative Arabic source for energy market context.</p>
+        <div class="cluster-tags">
+          <span class="cluster-tag">سعر النفط اليوم <span class="growth">$107+</span></span>
+          <span class="cluster-tag">توقعات أسعار النفط <span class="growth">Breakout</span></span>
+          <span class="cluster-tag">أزمة الوقود <span class="growth">Breakout</span></span>
+          <span class="cluster-tag">رفع أسعار الوقود <span class="growth">+60%</span></span>
+        </div>
+      </div>
+
+      <div class="cluster-card">
+        <h3>&#9992;&#65039; Aviation Fuel &amp; Flight Costs</h3>
+        <p class="cluster-desc">The travel-specific angle: how the fuel crisis impacts flights, tickets, and travel planning. This is Wego's sweet spot — connecting fuel economics to travel decisions.</p>
+        <div class="cluster-tags">
+          <span class="cluster-tag">وقود الطائرات <span class="growth">Breakout</span></span>
+          <span class="cluster-tag">رسوم الوقود طيران <span class="growth">Breakout</span></span>
+          <span class="cluster-tag">تأثير أسعار الوقود على السفر</span>
+        </div>
+      </div>
+
+      <div class="cluster-card">
+        <h3>&#127466;&#127468; Egypt Fuel Prices</h3>
+        <p class="cluster-desc">Egypt is #1 region for "أسعار البنزين" on Google Trends. Daily search pattern as Egyptians check fuel and "solar" (diesel) prices. Consider a dedicated, regularly updated Egypt fuel page.</p>
+        <div class="cluster-tags">
+          <span class="cluster-tag">أسعار البنزين مصر <span class="growth">Breakout</span></span>
+          <span class="cluster-tag">أسعار السولار اليوم <span class="growth">Rising</span></span>
+          <span class="cluster-tag">أسعار البنزين اليوم <span class="growth">Breakout</span></span>
+        </div>
+      </div>
+
+      <div class="cluster-card">
+        <h3>&#128663; Fuel Grades &amp; Consumer Tools</h3>
+        <p class="cluster-desc">Practical content helping consumers understand fuel grades and manage costs. Especially relevant during price shock when drivers consider downgrading fuel types.</p>
+        <div class="cluster-tags">
+          <span class="cluster-tag">سعر البنزين 95</span>
+          <span class="cluster-tag">سعر البنزين 91</span>
+          <span class="cluster-tag">أنواع الوقود والفرق بينها</span>
+          <span class="cluster-tag">حاسبة استهلاك الوقود</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p><strong>Data Sources:</strong> Google Trends (worldwide, Arabic language, past 7 days &amp; 90 days) &middot; Arabic &amp; English news intelligence scan</p>
+    <p><strong>Research Date:</strong> 7 April 2026 &middot; <strong>Scope:</strong> Arabic-language fuel-related queries worldwide (MENA + diaspora)</p>
+    <p><strong>Focus:</strong> Laser-focused on fuel prices, oil, diesel, petrol, jet fuel, and energy crisis keywords only</p>
+    <p style="margin-top: 0.5rem; font-size: 0.75rem; color: #4b5563;">Generated by Wego Content Intelligence &middot; Google Trends data is relative, not absolute volume</p>
+  </div>
+
+</div>
+</body>
+</html>
